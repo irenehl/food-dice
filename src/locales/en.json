@@ -1,0 +1,48 @@
+{
+  "appName": "Food Dice",
+  "foodInput": {
+    "title": "Food types",
+    "placeholder": "E.g: Pizza",
+    "add": "Add",
+    "remove": "Remove"
+  },
+  "distanceInput": {
+    "label": "Distance",
+    "placeholder": "E.g: 15",
+    "unit": "km radius"
+  },
+  "locationInput": {
+    "label": "Location",
+    "currentLocation": "Use current location",
+    "manualLocation": "Enter address manually",
+    "placeholder": "E.g: Main Street 123, City",
+    "searching": "Searching location..."
+  },
+  "search": {
+    "button": "Search restaurant",
+    "searching": "Searching...",
+    "noResults": "No restaurants found",
+    "noResultsDescription": "No restaurants found matching your search criteria.",
+    "error": "Error searching restaurants"
+  },
+  "result": {
+    "title": "Selected restaurant",
+    "name": "Name",
+    "address": "Address",
+    "distance": "Distance",
+    "rating": "Rating",
+    "openInMaps": "Open in Google Maps",
+    "tryAgain": "Search another",
+    "mapsError": "Could not open Google Maps"
+  },
+  "permissions": {
+    "locationRequired": "Location permission required",
+    "locationDenied": "Location permission denied"
+  },
+  "errors": {
+    "noFoodTypes": "Please enter at least one food type",
+    "noDistance": "Please enter a distance",
+    "noLocation": "Please provide a location"
+  }
+}
+
