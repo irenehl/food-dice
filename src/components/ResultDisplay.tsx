@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Linking from 'expo-linking';
 import MapView, { Marker } from 'react-native-maps';
@@ -21,36 +21,52 @@ export default function ResultDisplay({ restaurant, onTryAgain }: ResultDisplayP
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>{t('result.title')}</Text>
-      
-      <View style={styles.card}>
-        <Text style={styles.label}>{t('result.name')}</Text>
-        <Text style={styles.value}>{restaurant.name}</Text>
+    <ScrollView className="flex-1 bg-slate-950 px-5 pt-10">
+      <Text className="mb-5 text-center text-2xl font-bold text-slate-50">
+        {t('result.title')}
+      </Text>
 
-        <Text style={styles.label}>{t('result.address')}</Text>
-        <Text style={styles.value}>{restaurant.formatted_address}</Text>
+      <View className="mb-5 rounded-3xl bg-slate-900/90 p-5 shadow-lg shadow-black/40">
+        <Text className="text-xs font-semibold uppercase tracking-wide text-emerald-400">
+          {t('result.name')}
+        </Text>
+        <Text className="mt-1 text-lg font-semibold text-slate-50">
+          {restaurant.name}
+        </Text>
+
+        <Text className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          {t('result.address')}
+        </Text>
+        <Text className="mt-1 text-sm text-slate-200">
+          {restaurant.formatted_address}
+        </Text>
 
         {restaurant.distance !== undefined && (
           <>
-            <Text style={styles.label}>{t('result.distance')}</Text>
-            <Text style={styles.value}>{restaurant.distance} km</Text>
+            <Text className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              {t('result.distance')}
+            </Text>
+            <Text className="mt-1 text-sm text-slate-200">
+              {restaurant.distance} km
+            </Text>
           </>
         )}
 
         {restaurant.rating && (
           <>
-            <Text style={styles.label}>{t('result.rating')}</Text>
-            <Text style={styles.value}>
+            <Text className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              {t('result.rating')}
+            </Text>
+            <Text className="mt-1 text-sm text-slate-200">
               {restaurant.rating.toFixed(1)} ⭐
             </Text>
           </>
         )}
       </View>
 
-      <View style={styles.mapContainer}>
+      <View className="mb-5 h-72 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80">
         <MapView
-          style={styles.map}
+          style={{ width: '100%', height: '100%' }}
           initialRegion={{
             latitude: restaurant.geometry.location.lat,
             longitude: restaurant.geometry.location.lng,
@@ -68,85 +84,23 @@ export default function ResultDisplay({ restaurant, onTryAgain }: ResultDisplayP
         </MapView>
       </View>
 
-      <TouchableOpacity style={styles.mapsButton} onPress={openInGoogleMaps}>
-        <Text style={styles.mapsButtonText}>{t('result.openInMaps')}</Text>
+      <TouchableOpacity
+        className="mb-3 h-12 items-center justify-center rounded-2xl bg-blue-500 shadow-md shadow-blue-500/30"
+        onPress={openInGoogleMaps}
+      >
+        <Text className="text-sm font-semibold text-white">
+          {t('result.openInMaps')}
+        </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.tryAgainButton} onPress={onTryAgain}>
-        <Text style={styles.tryAgainButtonText}>{t('result.tryAgain')}</Text>
+      <TouchableOpacity
+        className="mb-8 h-12 items-center justify-center rounded-2xl border border-slate-700 bg-slate-900/80"
+        onPress={onTryAgain}
+      >
+        <Text className="text-sm font-semibold text-slate-100">
+          {t('result.tryAgain')}
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    color: '#333',
-    textAlign: 'center',
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#666',
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  value: {
-    fontSize: 16,
-    color: '#333',
-  },
-  mapContainer: {
-    height: 300,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 20,
-  },
-  map: {
-    width: '100%',
-    height: '100%',
-  },
-  mapsButton: {
-    backgroundColor: '#4285F4',
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  mapsButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  tryAgainButton: {
-    backgroundColor: '#4CAF50',
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  tryAgainButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
-

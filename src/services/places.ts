@@ -61,11 +61,11 @@ export async function searchRestaurants(
     for (const foodType of foodTypes) {
       try {
         const response = await axios.post<NewPlacesSearchResponse>(
-          'https://places.googleapis.com/v1/places:searchNearby',
+          'https://places.googleapis.com/v1/places:searchText',
           {
-            includedTypes: ['restaurant'],
+            textQuery: `${foodType.trim()} restaurant`,
             maxResultCount: 20,
-            locationRestriction: {
+            locationBias: {
               circle: {
                 center: {
                   latitude: location.latitude,
@@ -75,12 +75,13 @@ export async function searchRestaurants(
               },
             },
             languageCode: language,
-            textQuery: foodType.trim(),
+            includedType: 'restaurant',
           },
           {
             headers: {
               'Content-Type': 'application/json',
               'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
+              'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.rating',
             },
           }
         );

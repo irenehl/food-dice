@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StatusBar } from 'expo-status-bar';
 import FoodInputFields from '../components/FoodInputFields';
@@ -103,7 +103,7 @@ export default function HomeScreen() {
 
   if (selectedRestaurant) {
     return (
-      <View style={styles.container}>
+      <View className="flex-1 bg-slate-950">
         <StatusBar style="auto" />
         <ResultDisplay restaurant={selectedRestaurant} onTryAgain={handleTryAgain} />
       </View>
@@ -112,51 +112,51 @@ export default function HomeScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      className="flex-1 bg-slate-950"
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
       <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        className="flex-1"
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 64,
+          paddingBottom: 32,
+        }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.header}>{t('appName')}</Text>
+        <View className="mb-8 items-center">
+          <Text className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
+            Food Dice
+          </Text>
+          <Text className="mt-2 text-center text-3xl font-bold text-slate-50">
+            {t('appName')}
+          </Text>
+          <Text className="mt-2 text-center text-sm text-slate-400">
+            Deja que la app elija tu próximo lugar para comer.
+          </Text>
+        </View>
 
-        <FoodInputFields foodTypes={foodTypes} onChange={setFoodTypes} />
+        <View className="rounded-3xl bg-slate-900/80 p-5 shadow-lg shadow-black/40">
+          <FoodInputFields foodTypes={foodTypes} onChange={setFoodTypes} />
 
-        <DistanceInput distance={distance} onChange={setDistance} />
+          <DistanceInput distance={distance} onChange={setDistance} />
 
-        <LocationInput location={location} onLocationChange={setLocation} />
+          <LocationInput location={location} onLocationChange={setLocation} />
 
-        <SearchButton
-          onPress={handleSearch}
-          isLoading={isLoading}
-          disabled={isLoadingLocation || !location}
-        />
+          <View className="mt-6">
+            <SearchButton
+              onPress={handleSearch}
+              isLoading={isLoading}
+              disabled={isLoadingLocation || !location}
+            />
+          </View>
+        </View>
+
+        <Text className="mt-6 text-center text-xs text-slate-500">
+          Usa tu tipo de comida favorito, distancia y ubicación para lanzar el dado.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 20,
-    paddingTop: 60,
-  },
-  header: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 30,
-    color: '#333',
-    textAlign: 'center',
-  },
-});
-

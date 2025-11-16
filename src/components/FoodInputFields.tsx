@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TextInput, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TextInput, Text, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 interface FoodInputFieldsProps {
@@ -23,94 +23,43 @@ export default function FoodInputFields({ foodTypes, onChange }: FoodInputFields
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t('foodInput.title')}</Text>
+    <View className="mb-5">
+      <Text className="mb-2 text-base font-semibold text-slate-100">
+        {t('foodInput.title')}
+      </Text>
       {foodTypes.map((foodType, index) => (
-        <View key={index} style={styles.foodTypeRow}>
-          <Text style={styles.foodTypeText}>{foodType}</Text>
+        <View
+          key={index}
+          className="mb-2 flex-row items-center justify-between rounded-2xl bg-slate-800/80 px-3 py-2"
+        >
+          <Text className="flex-1 text-sm text-slate-50">{foodType}</Text>
           <TouchableOpacity
-            style={styles.removeButton}
+            className="ml-2 rounded-full bg-red-500/90 px-3 py-1"
             onPress={() => removeFoodType(index)}
           >
-            <Text style={styles.removeButtonText}>{t('foodInput.remove')}</Text>
+            <Text className="text-xs font-semibold text-white">
+              {t('foodInput.remove')}
+            </Text>
           </TouchableOpacity>
         </View>
       ))}
-      <View style={styles.inputRow}>
+      <View className="mt-1 flex-row gap-2">
         <TextInput
-          style={styles.input}
+          className="flex-1 rounded-2xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500"
           placeholder={t('foodInput.placeholder')}
           value={newFoodType}
           onChangeText={setNewFoodType}
           onSubmitEditing={addFoodType}
         />
-        <TouchableOpacity style={styles.addButton} onPress={addFoodType}>
-          <Text style={styles.addButtonText}>{t('foodInput.add')}</Text>
+        <TouchableOpacity
+          className="justify-center rounded-2xl bg-emerald-500 px-4 py-3 shadow-sm shadow-emerald-500/30"
+          onPress={addFoodType}
+        >
+          <Text className="text-sm font-semibold text-white">
+            {t('foodInput.add')}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 10,
-    color: '#333',
-  },
-  foodTypeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  foodTypeText: {
-    fontSize: 16,
-    color: '#333',
-    flex: 1,
-  },
-  removeButton: {
-    backgroundColor: '#ff4444',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  removeButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  inputRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#fff',
-  },
-  addButton: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
-    justifyContent: 'center',
-  },
-  addButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-});
-

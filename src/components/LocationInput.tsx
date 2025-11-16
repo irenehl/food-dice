@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getCurrentLocation, geocodeAddress } from '../services/location';
 import { Location } from '../types';
@@ -50,139 +50,83 @@ export default function LocationInput({ location, onLocationChange }: LocationIn
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>{t('locationInput.label')}</Text>
-      
-      <TouchableOpacity
-        style={[styles.button, useCurrentLocation && styles.buttonActive]}
-        onPress={() => {
-          setUseCurrentLocation(true);
-          setManualAddress('');
-        }}
-      >
-        <Text style={[styles.buttonText, useCurrentLocation && styles.buttonTextActive]}>
-          {t('locationInput.currentLocation')}
-        </Text>
-      </TouchableOpacity>
+    <View className="mb-5">
+      <Text className="mb-2 text-base font-semibold text-slate-100">
+        {t('locationInput.label')}
+      </Text>
 
-      <TouchableOpacity
-        style={[styles.button, !useCurrentLocation && styles.buttonActive]}
-        onPress={() => setUseCurrentLocation(false)}
-      >
-        <Text style={[styles.buttonText, !useCurrentLocation && styles.buttonTextActive]}>
-          {t('locationInput.manualLocation')}
-        </Text>
-      </TouchableOpacity>
+      <View className="mb-3 flex-row rounded-2xl bg-slate-800/70 p-1">
+        <TouchableOpacity
+          className={`flex-1 rounded-2xl px-3 py-2 ${
+            useCurrentLocation ? 'bg-emerald-500' : 'bg-transparent'
+          }`}
+          onPress={() => {
+            setUseCurrentLocation(true);
+            setManualAddress('');
+          }}
+        >
+          <Text
+            className={`text-center text-xs font-semibold ${
+              useCurrentLocation ? 'text-white' : 'text-slate-300'
+            }`}
+          >
+            {t('locationInput.currentLocation')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className={`flex-1 rounded-2xl px-3 py-2 ${
+            !useCurrentLocation ? 'bg-emerald-500' : 'bg-transparent'
+          }`}
+          onPress={() => setUseCurrentLocation(false)}
+        >
+          <Text
+            className={`text-center text-xs font-semibold ${
+              !useCurrentLocation ? 'text-white' : 'text-slate-300'
+            }`}
+          >
+            {t('locationInput.manualLocation')}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {!useCurrentLocation && (
-        <View style={styles.manualInputContainer}>
+        <View className="mt-1 flex-row gap-2">
           <TextInput
-            style={styles.input}
+            className="flex-1 rounded-2xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500"
             placeholder={t('locationInput.placeholder')}
             value={manualAddress}
             onChangeText={setManualAddress}
             onSubmitEditing={handleManualAddress}
           />
           <TouchableOpacity
-            style={styles.searchButton}
+            className="justify-center rounded-2xl bg-emerald-500 px-4 py-3 shadow-sm shadow-emerald-500/30"
             onPress={handleManualAddress}
             disabled={isLoading}
           >
             {isLoading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.searchButtonText}>🔍</Text>
+              <Text className="text-lg">🔍</Text>
             )}
           </TouchableOpacity>
         </View>
       )}
 
       {isLoading && (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="small" color="#4CAF50" />
-          <Text style={styles.loadingText}>{t('locationInput.searching')}</Text>
+        <View className="mt-2 flex-row items-center gap-2">
+          <ActivityIndicator size="small" color="#22c55e" />
+          <Text className="text-xs text-slate-400">
+            {t('locationInput.searching')}
+          </Text>
         </View>
       )}
 
       {location && (
-        <Text style={styles.locationStatus}>
+        <Text className="mt-2 text-xs font-medium text-emerald-400">
           ✓ {useCurrentLocation ? t('locationInput.currentLocation') : manualAddress}
         </Text>
       )}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: 20,
-  },
-  label: {
-    fontSize: 18,
-    fontWeight: '600',
-    marginBottom: 10,
-    color: '#333',
-  },
-  button: {
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#fff',
-    marginBottom: 10,
-  },
-  buttonActive: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#4CAF50',
-  },
-  buttonText: {
-    fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
-  },
-  buttonTextActive: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  manualInputContainer: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 10,
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-    backgroundColor: '#fff',
-  },
-  searchButton: {
-    backgroundColor: '#4CAF50',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 8,
-    justifyContent: 'center',
-  },
-  searchButtonText: {
-    fontSize: 20,
-  },
-  loadingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 10,
-  },
-  loadingText: {
-    color: '#666',
-    fontSize: 14,
-  },
-  locationStatus: {
-    marginTop: 10,
-    color: '#4CAF50',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-});
-

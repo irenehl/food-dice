@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 interface SearchButtonProps {
@@ -13,36 +13,19 @@ export default function SearchButton({ onPress, isLoading = false, disabled = fa
 
   return (
     <TouchableOpacity
-      style={[styles.button, (isLoading || disabled) && styles.buttonDisabled]}
+      className={`h-14 flex-row items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/30 ${
+        (isLoading || disabled) && 'opacity-60'
+      }`}
       onPress={onPress}
       disabled={isLoading || disabled}
     >
       {isLoading ? (
         <ActivityIndicator color="#fff" />
       ) : (
-        <Text style={styles.buttonText}>{t('search.button')}</Text>
+        <Text className="text-base font-semibold uppercase tracking-wide text-white">
+          {t('search.button')}
+        </Text>
       )}
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    backgroundColor: '#2196F3',
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 56,
-  },
-  buttonDisabled: {
-    backgroundColor: '#ccc',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-});
-
