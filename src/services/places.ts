@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
-import axios from 'axios';
-import i18n from '../i18n';
-import { Restaurant, Location as LocationType, NewPlacesPlace, NewPlacesSearchResponse } from '../types';
-import { calculateDistance } from './location';
+import i18next from '@/i18n';
+import { http } from '@/api/client';
+import { Restaurant, Location as LocationType, NewPlacesPlace, NewPlacesSearchResponse } from '@/types';
+import { calculateDistance } from '@/services/location';
 
 const GOOGLE_MAPS_API_KEY = Constants.expoConfig?.extra?.googleMapsApiKey || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
@@ -42,16 +42,14 @@ export async function searchRestaurants(
 
     if (!GOOGLE_MAPS_API_KEY) {
       console.error('Google Maps API key is not configured');
-      throw new Error('Google Maps API key is not configured. Please add EXPO_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file.');
+      throw new Error('API_KEY_NOT_CONFIGURED');
     }
-
-    console.log('Using Google Maps API Key:', GOOGLE_MAPS_API_KEY.substring(0, 10) + '...');
 
     // Convert radius from km to meters
     const radiusMeters = radiusKm * 1000;
 
     // Get current language for API (default to Spanish)
-    const language = i18n.language || 'es';
+    const language = i18next.language || 'es';
 
     // Use Places API (New) - searchNearby endpoint
     // Search for each food type and combine results
@@ -60,7 +58,7 @@ export async function searchRestaurants(
 
     for (const foodType of foodTypes) {
       try {
-        const response = await axios.post<NewPlacesSearchResponse>(
+        const response = await http.post<NewPlacesSearchResponse>(
           'https://places.googleapis.com/v1/places:searchText',
           {
             textQuery: `${foodType.trim()} restaurant`,
@@ -101,9 +99,9 @@ export async function searchRestaurants(
         if (error.response?.data?.error?.message) {
           const errorMsg = error.response.data.error.message;
           if (errorMsg.includes('legacy') || errorMsg.includes('not enabled')) {
-            throw new Error(`Places API (New) no está habilitada. Ve a Google Cloud Console y habilita "Places API (New)" en lugar de la versión legacy.`);
+            throw new Error('PLACES_API_NEW_NOT_ENABLED');
           }
-          throw new Error(`Error de Places API: ${errorMsg}`);
+          throw new Error(`PLACES_API:${errorMsg}`);
         }
         // Continue with other food types if it's not a critical error
       }
@@ -124,5 +122,21 @@ export function selectRandomRestaurant(restaurants: Restaurant[]): Restaurant | 
 
   const randomIndex = Math.floor(Math.random() * restaurants.length);
   return restaurants[randomIndex];
+}
+
+/** Prefer a different place when rolling again; fall back to full pool if only one match. */
+export function selectRandomRestaurantExcluding(
+  restaurants: Restaurant[],
+  excludePlaceId?: string
+): Restaurant | null {
+  if (restaurants.length === 0) {
+    return null;
+  }
+  const filtered = excludePlaceId
+    ? restaurants.filter((r) => r.place_id !== excludePlaceId)
+    : restaurants;
+  const pool = filtered.length > 0 ? filtered : restaurants;
+  const randomIndex = Math.floor(Math.random() * pool.length);
+  return pool[randomIndex];
 }
 

@@ -1,48 +1,73 @@
 {
   "appName": "Food Dice",
+  "home": {
+    "brandLabel": "Food Dice",
+    "tagline": "Let the app pick your next place to eat.",
+    "footer": "Choose cravings and distance, then roll the dice.",
+    "readyToRoll": "I'm ready to roll",
+    "bannerDismiss": "Dismiss"
+  },
+  "roll": {
+    "title": "Rolling…",
+    "considered": "We're picking from {{count}} nearby spots.",
+    "theaterDiceA11y": "Dice animation"
+  },
   "foodInput": {
-    "title": "Food types",
-    "placeholder": "E.g: Pizza",
+    "title": "What sounds good?",
+    "placeholder": "Add a craving (e.g. Pizza)",
     "add": "Add",
-    "remove": "Remove"
+    "remove": "Remove",
+    "chipsHint": "Quick picks",
+    "surprise": "Surprise me"
   },
   "distanceInput": {
-    "label": "Distance",
-    "placeholder": "E.g: 15",
-    "unit": "km radius"
+    "label": "How far?",
+    "placeholder": "Custom km",
+    "unit": "km",
+    "presetHint": "Common distances"
   },
   "locationInput": {
-    "label": "Location",
+    "label": "Where are we?",
     "currentLocation": "Use current location",
-    "manualLocation": "Enter address manually",
-    "placeholder": "E.g: Main Street 123, City",
-    "searching": "Searching location..."
+    "manualLocation": "Enter an address",
+    "placeholder": "e.g. 123 Main St, City",
+    "searching": "Finding location…",
+    "geocodeFailed": "We couldn't find that address. Check spelling and try again.",
+    "locationUnavailable": "Location unavailable. Allow access in settings or enter an address."
   },
   "search": {
     "button": "Search restaurant",
-    "searching": "Searching...",
+    "searching": "Finding places…",
     "noResults": "No restaurants found",
-    "noResultsDescription": "No restaurants found matching your search criteria.",
-    "error": "Error searching restaurants"
+    "noResultsDescription": "No restaurants matched your search.",
+    "noResultsInline": "No restaurants within {{distance}} km for: {{foodTypes}}.",
+    "error": "Something went wrong"
   },
   "result": {
-    "title": "Selected restaurant",
-    "name": "Name",
+    "title": "Tonight's pick",
+    "name": "Place",
     "address": "Address",
     "distance": "Distance",
     "rating": "Rating",
-    "openInMaps": "Open in Google Maps",
-    "tryAgain": "Search another",
-    "mapsError": "Could not open Google Maps"
+    "openInMaps": "Open in Maps",
+    "rollAgain": "Roll again",
+    "changeFilters": "Change filters",
+    "chosenFrom": "Chosen from {{count}} nearby spots",
+    "rollAgainDisabledHint": "Only one match in range — tweak distance or cravings for more options.",
+    "mapsError": "Could not open Maps"
   },
   "permissions": {
     "locationRequired": "Location permission required",
     "locationDenied": "Location permission denied"
   },
   "errors": {
-    "noFoodTypes": "Please enter at least one food type",
-    "noDistance": "Please enter a distance",
-    "noLocation": "Please provide a location"
+    "title": "Error",
+    "noFoodTypes": "Add at least one craving or tap Surprise me.",
+    "noDistance": "Pick a distance or enter a number greater than zero.",
+    "noLocation": "We need a location to search nearby.",
+    "apiKeyDenied": "API key was denied. Check that:\n1. Places API (New) is enabled\n2. Your API key has the right permissions\n3. Billing is active on your Google Cloud project",
+    "apiKeyNotConfigured": "API key is not set. Add EXPO_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file and restart the dev server.",
+    "placesApiNewNotEnabled": "Places API (New) is not enabled. In Google Cloud Console, enable \"Places API (New)\" (not only the legacy Places API).",
+    "placesApiGeneric": "Places API error: {{message}}"
   }
 }
-

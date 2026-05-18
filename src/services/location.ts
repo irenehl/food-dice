@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import Constants from 'expo-constants';
-import axios from 'axios';
-import { Location as LocationType } from '../types';
+import { Location as LocationType } from '@/types';
+import { http } from '@/api/client';
 
 const GOOGLE_MAPS_API_KEY = Constants.expoConfig?.extra?.googleMapsApiKey || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
@@ -41,7 +41,7 @@ export async function getCurrentLocation(): Promise<LocationType | null> {
 
 export async function geocodeAddress(address: string): Promise<LocationType | null> {
   try {
-    const response = await axios.get('https://maps.googleapis.com/maps/api/geocode/json', {
+    const response = await http.get('https://maps.googleapis.com/maps/api/geocode/json', {
       params: {
         address,
         key: GOOGLE_MAPS_API_KEY,

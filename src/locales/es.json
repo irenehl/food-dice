@@ -1,48 +1,73 @@
 {
   "appName": "Food Dice",
+  "home": {
+    "brandLabel": "Food Dice",
+    "tagline": "Deja que la app elija tu próximo lugar para comer.",
+    "footer": "Elige antojos y distancia, y lanza el dado.",
+    "readyToRoll": "Listo para lanzar",
+    "bannerDismiss": "Cerrar"
+  },
+  "roll": {
+    "title": "Lanzando…",
+    "considered": "Elegimos entre {{count}} lugares cercanos.",
+    "theaterDiceA11y": "Animación de dado"
+  },
   "foodInput": {
-    "title": "Tipos de comida",
-    "placeholder": "Ej: Pizza",
+    "title": "¿Qué se te antoja?",
+    "placeholder": "Agrega un antojo (ej. Pizza)",
     "add": "Agregar",
-    "remove": "Eliminar"
+    "remove": "Quitar",
+    "chipsHint": "Accesos rápidos",
+    "surprise": "Sorpréndeme"
   },
   "distanceInput": {
-    "label": "Distancia",
-    "placeholder": "Ej: 15",
-    "unit": "km a la redonda"
+    "label": "¿Qué tan lejos?",
+    "placeholder": "Km personalizado",
+    "unit": "km",
+    "presetHint": "Distancias habituales"
   },
   "locationInput": {
-    "label": "Ubicación",
+    "label": "¿Dónde estamos?",
     "currentLocation": "Usar ubicación actual",
-    "manualLocation": "Ingresar dirección manualmente",
+    "manualLocation": "Ingresar dirección",
     "placeholder": "Ej: Calle Principal 123, Ciudad",
-    "searching": "Buscando ubicación..."
+    "searching": "Buscando ubicación…",
+    "geocodeFailed": "No encontramos esa dirección. Revisa la ortografía e inténtalo de nuevo.",
+    "locationUnavailable": "No hay ubicación disponible. Permite el acceso en ajustes o ingresa una dirección."
   },
   "search": {
     "button": "Buscar restaurante",
-    "searching": "Buscando...",
+    "searching": "Buscando lugares…",
     "noResults": "No se encontraron restaurantes",
-    "noResultsDescription": "No se encontraron restaurantes que coincidan con tus criterios de búsqueda.",
-    "error": "Error al buscar restaurantes"
+    "noResultsDescription": "No hubo coincidencias con tu búsqueda.",
+    "noResultsInline": "No hay restaurantes en {{distance}} km para: {{foodTypes}}.",
+    "error": "Algo salió mal"
   },
   "result": {
-    "title": "Restaurante seleccionado",
-    "name": "Nombre",
+    "title": "La elección de hoy",
+    "name": "Lugar",
     "address": "Dirección",
     "distance": "Distancia",
     "rating": "Calificación",
-    "openInMaps": "Abrir en Google Maps",
-    "tryAgain": "Buscar otro",
-    "mapsError": "No se pudo abrir Google Maps"
+    "openInMaps": "Abrir en Maps",
+    "rollAgain": "Lanzar de nuevo",
+    "changeFilters": "Cambiar filtros",
+    "chosenFrom": "Elegido entre {{count}} lugares cercanos",
+    "rollAgainDisabledHint": "Solo hay una opción en el rango — ajusta distancia o antojos para ver más.",
+    "mapsError": "No se pudo abrir Maps"
   },
   "permissions": {
     "locationRequired": "Se requiere permiso de ubicación",
     "locationDenied": "Permiso de ubicación denegado"
   },
   "errors": {
-    "noFoodTypes": "Por favor ingresa al menos un tipo de comida",
-    "noDistance": "Por favor ingresa una distancia",
-    "noLocation": "Por favor proporciona una ubicación"
+    "title": "Error",
+    "noFoodTypes": "Agrega al menos un antojo o toca Sorpréndeme.",
+    "noDistance": "Elige una distancia o un número mayor que cero.",
+    "noLocation": "Necesitamos una ubicación para buscar cerca.",
+    "apiKeyDenied": "API key denegado. Verifica que:\n1. Places API (New) esté habilitada\n2. Tu API key tenga permisos\n3. La facturación esté activada en tu proyecto de Google Cloud",
+    "apiKeyNotConfigured": "API key no configurada. Agrega EXPO_PUBLIC_GOOGLE_MAPS_API_KEY a tu archivo .env y reinicia el servidor de desarrollo.",
+    "placesApiNewNotEnabled": "Places API (New) no está habilitada. En Google Cloud Console, habilita \"Places API (New)\" (no solo la API legacy).",
+    "placesApiGeneric": "Error de Places API: {{message}}"
   }
 }
-

@@ -17,11 +17,6 @@ export interface Restaurant {
   distance?: number;
 }
 
-export interface PlacesSearchResponse {
-  results: Restaurant[];
-  status: string;
-}
-
 // New Places API types
 export interface NewPlacesPlace {
   id: string;

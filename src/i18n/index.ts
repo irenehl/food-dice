@@ -1,8 +1,8 @@
-import i18n from 'i18next';
+import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import * as Localization from 'expo-localization';
-import es from '../locales/es.json';
-import en from '../locales/en.json';
+import es from '@/locales/es.json';
+import en from '@/locales/en.json';
 
 const resources = {
   es: { translation: es },
@@ -13,7 +13,8 @@ const resources = {
 const systemLanguage = Localization.getLocales()[0]?.languageCode || 'es';
 const language = systemLanguage === 'es' || systemLanguage === 'en' ? systemLanguage : 'es';
 
-i18n
+const instance = i18next;
+instance
   .use(initReactI18next)
   .init({
     resources,
@@ -25,5 +26,5 @@ i18n
     },
   });
 
-export default i18n;
+export default instance;
 

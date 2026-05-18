@@ -4,18 +4,36 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['Outfit_700Bold'],
+        displaySemi: ['Outfit_600SemiBold'],
+        body: ['DMSans_400Regular'],
+        bodyMedium: ['DMSans_500Medium'],
+      },
       colors: {
         primary: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d',
-          800: '#166534',
-          900: '#14532d',
+          50: '#fdf5f3',
+          100: '#fce8e4',
+          200: '#f9d0c9',
+          300: '#f3ab9e',
+          400: '#e97f6d',
+          500: '#c2543d',
+          600: '#a84330',
+          700: '#8c3729',
+          800: '#743027',
+          900: '#612d26',
+        },
+        app: {
+          bg: '#FAF7F2',
+          bgMuted: '#F3EEE8',
+          card: '#FFFFFF',
+          cardMuted: '#FFFDF9',
+          field: '#F3EEE8',
+          border: '#E8E0D6',
+          text: '#2C2825',
+          textMuted: '#6B6560',
+          textSubtle: '#948C84',
+          elevated: '#FFFFFF',
         },
       },
       borderRadius: {
@@ -25,5 +43,3 @@ module.exports = {
   },
   plugins: [],
 };
-
-

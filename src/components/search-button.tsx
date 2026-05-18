@@ -13,17 +13,22 @@ export default function SearchButton({ onPress, isLoading = false, disabled = fa
 
   return (
     <TouchableOpacity
-      className={`h-14 flex-row items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/30 ${
-        (isLoading || disabled) && 'opacity-60'
+      className={`min-h-[56px] flex-row items-center justify-center rounded-2xl bg-primary-500 px-4 shadow-lg shadow-primary-500/25 ${
+        isLoading || disabled ? 'opacity-55' : ''
       }`}
       onPress={onPress}
       disabled={isLoading || disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isLoading || disabled }}
     >
       {isLoading ? (
-        <ActivityIndicator color="#fff" />
+        <>
+          <ActivityIndicator color="#fff" />
+          <Text className="font-bodyMedium ml-3 text-base text-white">{t('search.searching')}</Text>
+        </>
       ) : (
-        <Text className="text-base font-semibold uppercase tracking-wide text-white">
-          {t('search.button')}
+        <Text className="font-displaySemi text-lg tracking-wide text-white">
+          {t('home.readyToRoll')}
         </Text>
       )}
     </TouchableOpacity>
