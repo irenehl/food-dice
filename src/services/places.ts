@@ -4,10 +4,21 @@ import { http } from '@/api/client';
 import { Restaurant, Location as LocationType, NewPlacesPlace, NewPlacesSearchResponse } from '@/types';
 import { calculateDistance } from '@/services/location';
 
-const GOOGLE_MAPS_API_KEY = Constants.expoConfig?.extra?.googleMapsApiKey || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+const GOOGLE_MAPS_API_KEY =
+  Constants.expoConfig?.extra?.googleMapsApiKey || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
-// Convert new Places API format to our Restaurant format
-function convertNewPlaceToRestaurant(place: NewPlacesPlace, userLocation: LocationType): Restaurant {
+const PRICE_LEVEL_MAP: Record<string, 1 | 2 | 3 | 4> = {
+  PRICE_LEVEL_INEXPENSIVE: 1,
+  PRICE_LEVEL_MODERATE: 2,
+  PRICE_LEVEL_EXPENSIVE: 3,
+  PRICE_LEVEL_VERY_EXPENSIVE: 4,
+};
+
+function convertNewPlaceToRestaurant(
+  place: NewPlacesPlace,
+  userLocation: LocationType,
+  cravingLabel: string
+): Restaurant {
   const distance = calculateDistance(
     userLocation.latitude,
     userLocation.longitude,
@@ -27,6 +38,11 @@ function convertNewPlaceToRestaurant(place: NewPlacesPlace, userLocation: Locati
     },
     rating: place.rating,
     distance: Math.round(distance * 10) / 10,
+    photoName: place.photos?.[0]?.name,
+    priceLevel: place.priceLevel ? PRICE_LEVEL_MAP[place.priceLevel] : undefined,
+    openNow: place.regularOpeningHours?.openNow,
+    editorialSummary: place.editorialSummary?.text,
+    matchedCravings: [cravingLabel],
   };
 }
 
@@ -45,16 +61,10 @@ export async function searchRestaurants(
       throw new Error('API_KEY_NOT_CONFIGURED');
     }
 
-    // Convert radius from km to meters
     const radiusMeters = radiusKm * 1000;
-
-    // Get current language for API (default to Spanish)
     const language = i18next.language || 'es';
 
-    // Use Places API (New) - searchNearby endpoint
-    // Search for each food type and combine results
-    const allRestaurants: Restaurant[] = [];
-    const seenPlaceIds = new Set<string>();
+    const placeById = new Map<string, Restaurant>();
 
     for (const foodType of foodTypes) {
       try {
@@ -79,18 +89,21 @@ export async function searchRestaurants(
             headers: {
               'Content-Type': 'application/json',
               'X-Goog-Api-Key': GOOGLE_MAPS_API_KEY,
-              'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.rating',
+              'X-Goog-FieldMask':
+                'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.priceLevel,places.regularOpeningHours,places.editorialSummary,places.photos',
             },
           }
         );
 
         if (response.data.places && response.data.places.length > 0) {
-          // Add restaurants we haven't seen yet
           response.data.places.forEach((place) => {
-            if (!seenPlaceIds.has(place.id)) {
-              seenPlaceIds.add(place.id);
-              const restaurant = convertNewPlaceToRestaurant(place, location);
-              allRestaurants.push(restaurant);
+            const existing = placeById.get(place.id);
+            if (existing) {
+              if (!existing.matchedCravings?.includes(foodType)) {
+                existing.matchedCravings = [...(existing.matchedCravings ?? []), foodType];
+              }
+            } else {
+              placeById.set(place.id, convertNewPlaceToRestaurant(place, location, foodType));
             }
           });
         }
@@ -107,8 +120,7 @@ export async function searchRestaurants(
       }
     }
 
-    // Filter by radius (in case API doesn't filter perfectly)
-    return allRestaurants.filter((r) => r.distance && r.distance <= radiusKm);
+    return Array.from(placeById.values()).filter((r) => r.distance && r.distance <= radiusKm);
   } catch (error) {
     console.error('Error searching restaurants:', error);
     throw error;
@@ -121,7 +133,7 @@ export function selectRandomRestaurant(restaurants: Restaurant[]): Restaurant | 
   }
 
   const randomIndex = Math.floor(Math.random() * restaurants.length);
-  return restaurants[randomIndex];
+  return restaurants[randomIndex]!;
 }
 
 /** Prefer a different place when rolling again; fall back to full pool if only one match. */
@@ -137,6 +149,36 @@ export function selectRandomRestaurantExcluding(
     : restaurants;
   const pool = filtered.length > 0 ? filtered : restaurants;
   const randomIndex = Math.floor(Math.random() * pool.length);
-  return pool[randomIndex];
+  return pool[randomIndex]!;
 }
 
+/**
+ * Weighted random pick honoring veto weights learned over time. A weight < 1
+ * makes a place less likely; weight 0 excludes it.
+ */
+export function pickWeightedWinner(
+  pool: Restaurant[],
+  weights: Map<string, number>,
+  excludePlaceId?: string
+): Restaurant | null {
+  if (pool.length === 0) return null;
+  const candidates = pool.filter((r) => r.place_id !== excludePlaceId);
+  const list = candidates.length > 0 ? candidates : pool;
+
+  const weighted = list.map((r) => ({
+    restaurant: r,
+    weight: Math.max(0, weights.get(r.place_id) ?? 1),
+  }));
+
+  const total = weighted.reduce((sum, w) => sum + w.weight, 0);
+  if (total <= 0) {
+    return list[Math.floor(Math.random() * list.length)]!;
+  }
+
+  let pick = Math.random() * total;
+  for (const w of weighted) {
+    pick -= w.weight;
+    if (pick <= 0) return w.restaurant;
+  }
+  return weighted[weighted.length - 1]!.restaurant;
+}

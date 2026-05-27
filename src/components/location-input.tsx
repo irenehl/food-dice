@@ -1,24 +1,23 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View, Text, TextInput, ActivityIndicator, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { getCurrentLocation, geocodeAddress } from '@/services/location';
 import { Location } from '@/types';
+import { colors } from '@/theme/tokens';
+import ChunkyButton from '@/components/chunky-button';
+import { useHapticsPattern } from '@/hooks/use-haptics-pattern';
 
 interface LocationInputProps {
   location: Location | null;
   onLocationChange: (location: Location | null) => void;
-  /** When true, parent is still resolving GPS; suppress "unavailable" hint. */
   isInitialLocationLoading?: boolean;
-  /** Inline validation from parent (e.g. missing location). */
   error?: string;
 }
 
+/**
+ * Segmented switcher for "My location" vs "Type address". Compact dark variant
+ * for the new arcade aesthetic.
+ */
 export default function LocationInput({
   location,
   onLocationChange,
@@ -26,20 +25,18 @@ export default function LocationInput({
   error,
 }: LocationInputProps) {
   const { t } = useTranslation();
-  const [useCurrentLocation, setUseCurrentLocation] = useState(true);
+  const haptic = useHapticsPattern();
+  const [mode, setMode] = useState<'current' | 'manual'>('current');
   const [manualAddress, setManualAddress] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [geocodeError, setGeocodeError] = useState<string | null>(null);
-  const skipNextCurrentLocationFetch = useRef(true);
+  const skipNextCurrentFetch = useRef(true);
 
-  const loadCurrentLocation = useCallback(async () => {
+  const loadCurrent = useCallback(async () => {
     setIsLoading(true);
     try {
-      const currentLocation = await getCurrentLocation();
-      onLocationChange(currentLocation);
-      if (!currentLocation) {
-        console.warn('Failed to get current location');
-      }
+      const cur = await getCurrentLocation();
+      onLocationChange(cur);
     } catch (e) {
       console.error('Error loading location:', e);
       onLocationChange(null);
@@ -49,26 +46,26 @@ export default function LocationInput({
   }, [onLocationChange]);
 
   useEffect(() => {
-    if (!useCurrentLocation) {
-      skipNextCurrentLocationFetch.current = false;
+    if (mode !== 'current') {
+      skipNextCurrentFetch.current = false;
       return;
     }
-    if (skipNextCurrentLocationFetch.current) {
-      skipNextCurrentLocationFetch.current = false;
+    if (skipNextCurrentFetch.current) {
+      skipNextCurrentFetch.current = false;
       return;
     }
-    loadCurrentLocation();
-  }, [useCurrentLocation, loadCurrentLocation]);
+    loadCurrent();
+  }, [mode, loadCurrent]);
 
-  const handleManualAddress = async () => {
+  const submitManual = async () => {
     if (!manualAddress.trim()) return;
-
     setGeocodeError(null);
     setIsLoading(true);
     try {
-      const geocodedLocation = await geocodeAddress(manualAddress);
-      if (geocodedLocation) {
-        onLocationChange(geocodedLocation);
+      const geo = await geocodeAddress(manualAddress);
+      if (geo) {
+        haptic('win');
+        onLocationChange(geo);
       } else {
         setGeocodeError(t('locationInput.geocodeFailed'));
       }
@@ -78,101 +75,172 @@ export default function LocationInput({
   };
 
   return (
-    <View className="mb-5">
-      <Text className="font-bodyMedium mb-2 text-base text-app-text">
-        {t('locationInput.label')}
-      </Text>
-
-      <View className="mb-3 flex-row rounded-2xl border border-app-border bg-app-field p-1">
-        <TouchableOpacity
-          className={`flex-1 rounded-xl px-3 py-3 ${useCurrentLocation ? 'bg-primary-500' : ''}`}
-          onPress={() => {
-            setUseCurrentLocation(true);
-            setManualAddress('');
-            setGeocodeError(null);
-          }}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: useCurrentLocation }}
-        >
-          <Text
-            className={`text-center font-bodyMedium text-sm ${useCurrentLocation ? 'text-white' : 'text-app-textMuted'}`}
-          >
-            {t('locationInput.currentLocation')}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          className={`flex-1 rounded-xl px-3 py-3 ${!useCurrentLocation ? 'bg-primary-500' : ''}`}
-          onPress={() => setUseCurrentLocation(false)}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: !useCurrentLocation }}
-        >
-          <Text
-            className={`text-center font-bodyMedium text-sm ${!useCurrentLocation ? 'text-white' : 'text-app-textMuted'}`}
-          >
-            {t('locationInput.manualLocation')}
-          </Text>
-        </TouchableOpacity>
+    <View>
+      <View
+        style={{
+          flexDirection: 'row',
+          backgroundColor: colors.surfaceMuted,
+          borderRadius: 18,
+          padding: 4,
+          borderWidth: 1,
+          borderColor: colors.edgeHi,
+          gap: 4,
+        }}
+      >
+        {(['current', 'manual'] as const).map((m) => {
+          const active = mode === m;
+          return (
+            <Pressable
+              key={m}
+              onPress={() => {
+                haptic('tap');
+                setMode(m);
+                if (m === 'current') {
+                  setManualAddress('');
+                  setGeocodeError(null);
+                }
+              }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              hitSlop={6}
+              style={({ pressed }) => ({
+                flex: 1,
+                paddingVertical: 12,
+                paddingHorizontal: 8,
+                borderRadius: 14,
+                backgroundColor: active ? colors.cherry : 'transparent',
+                opacity: pressed ? 0.85 : 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+              })}
+            >
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+                style={{
+                  color: active ? colors.bone : colors.textSubtle,
+                  fontFamily: 'Unbounded_700Bold',
+                  fontSize: 12,
+                  letterSpacing: 1,
+                  includeFontPadding: false,
+                }}
+              >
+                {(m === 'current'
+                  ? t('locationInput.currentLocation')
+                  : t('locationInput.manualLocation')
+                ).toUpperCase()}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
-      {!useCurrentLocation && (
-        <View className="mt-1 flex-row gap-2">
+      {mode === 'manual' ? (
+        <View style={{ flexDirection: 'row', marginTop: 12, alignItems: 'center' }}>
           <TextInput
-            className="font-body flex-1 rounded-2xl border border-app-border bg-app-card px-4 py-3.5 text-base text-app-text placeholder:text-app-textSubtle"
-            placeholder={t('locationInput.placeholder')}
-            placeholderTextColor="#948C84"
             value={manualAddress}
-            onChangeText={(text) => {
-              setManualAddress(text);
+            onChangeText={(txt) => {
+              setManualAddress(txt);
               if (geocodeError) setGeocodeError(null);
             }}
-            onSubmitEditing={handleManualAddress}
+            onSubmitEditing={submitManual}
+            placeholder={t('locationInput.placeholder')}
+            placeholderTextColor={colors.textSubtle}
             returnKeyType="search"
+            style={{
+              flex: 1,
+              backgroundColor: colors.surfaceMuted,
+              borderWidth: 1,
+              borderColor: colors.edgeHi,
+              borderRadius: 14,
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+              marginRight: 10,
+              color: colors.bone,
+              fontFamily: 'DMSans_400Regular',
+              fontSize: 14,
+            }}
+            accessibilityLabel={t('locationInput.placeholder')}
           />
-          <TouchableOpacity
-            className="min-w-[52px] items-center justify-center rounded-2xl bg-primary-500 px-4 py-3 shadow-sm shadow-primary-500/25"
-            onPress={handleManualAddress}
-            disabled={isLoading}
-            accessibilityRole="button"
-            accessibilityLabel={t('locationInput.manualLocation')}
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text className="font-bodyMedium text-lg text-white">→</Text>
-            )}
-          </TouchableOpacity>
+          <ChunkyButton
+            label="GO"
+            onPress={submitManual}
+            tone="mustard"
+            size="md"
+            loading={isLoading}
+          />
         </View>
-      )}
+      ) : null}
+
+      {mode === 'current' && isLoading ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+          <ActivityIndicator color={colors.cherry} size="small" />
+          <Text
+            style={{
+              color: colors.textMuted,
+              fontFamily: 'DMSans_400Regular',
+              fontSize: 13,
+              marginLeft: 10,
+            }}
+          >
+            {t('locationInput.searching')}
+          </Text>
+        </View>
+      ) : null}
 
       {geocodeError ? (
-        <Text className="font-body mt-2 text-sm text-primary-600" accessibilityLiveRegion="polite">
+        <Text
+          style={{
+            color: colors.cherry,
+            fontFamily: 'DMSans_500Medium',
+            fontSize: 13,
+            marginTop: 10,
+          }}
+          accessibilityLiveRegion="polite"
+        >
           {geocodeError}
         </Text>
       ) : null}
 
-      {/* GPS refresh: only show this row (not during manual geocode — the submit button already spins). */}
-      {useCurrentLocation && isLoading ? (
-        <View className="mt-2 flex-row items-center gap-2">
-          <ActivityIndicator size="small" color="#c2543d" />
-          <Text className="font-body text-sm text-app-textMuted">{t('locationInput.searching')}</Text>
-        </View>
-      ) : null}
-
-      {useCurrentLocation && !location && !isLoading && !isInitialLocationLoading ? (
-        <Text className="font-body mt-2 text-sm text-primary-700">{t('locationInput.locationUnavailable')}</Text>
+      {mode === 'current' && !location && !isLoading && !isInitialLocationLoading ? (
+        <Text
+          style={{
+            color: colors.mustard,
+            fontFamily: 'DMSans_500Medium',
+            fontSize: 13,
+            marginTop: 10,
+          }}
+        >
+          {t('locationInput.locationUnavailable')}
+        </Text>
       ) : null}
 
       {error ? (
-        <Text className="font-body mt-2 text-sm text-primary-600" accessibilityLiveRegion="polite">
+        <Text
+          style={{
+            color: colors.cherry,
+            fontFamily: 'DMSans_500Medium',
+            fontSize: 13,
+            marginTop: 10,
+          }}
+          accessibilityLiveRegion="polite"
+        >
           {error}
         </Text>
       ) : null}
 
-      {/* Never show “found” while a request is in flight — avoids spinner + checkmark at once. */}
       {location && !isLoading ? (
-        <Text className="font-bodyMedium mt-3 text-sm text-primary-700">
-          ✓ {useCurrentLocation ? t('locationInput.currentLocation') : manualAddress}
+        <Text
+          style={{
+            color: colors.mint,
+            fontFamily: 'SpaceMono_700Bold',
+            fontSize: 12,
+            letterSpacing: 1.5,
+            marginTop: 10,
+          }}
+        >
+          ✓ {mode === 'current' ? t('locationInput.currentLocation') : manualAddress || 'Location set'}
         </Text>
       ) : null}
     </View>

@@ -11,5 +11,6 @@ npm-debug.*
 *.orig.*
 web-build/
 .env
+.env.local
 .DS_Store
 

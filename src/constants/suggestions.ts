@@ -1,4 +1,4 @@
-/** Quick-add cuisines for lower activation energy (localized labels live in copy where needed). */
+/** Free-text suggestions used by the optional "custom craving" bottom sheet. */
 export const CUISINE_CHIPS = [
   'Pizza',
   'Sushi',
@@ -8,6 +8,11 @@ export const CUISINE_CHIPS = [
   'Indian',
   'Italian',
   'Chinese',
+  'Korean',
+  'Mexican',
+  'Ramen',
+  'Mediterranean',
 ];
 
-export const DISTANCE_PRESETS_KM = [2, 5, 10] as const;
+/** Radius detents (km) used by the radius dial. */
+export const RADIUS_DETENTS_KM = [1, 2, 5, 10, 20, 50] as const;

@@ -1,197 +1,174 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  TouchableOpacity,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import FoodInputFields from '@/components/food-input-fields';
-import DistanceInput from '@/components/distance-input';
-import LocationInput from '@/components/location-input';
-import SearchButton from '@/components/search-button';
-import ResultDisplay from '@/components/result-display';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import SetupMoodScreen from '@/screens/setup-mood';
+import SetupWhereScreen from '@/screens/setup-where';
+import VerdictScreen from '@/screens/verdict-screen';
 import RollTheater from '@/components/roll-theater';
 import { useRestaurantSearch } from '@/hooks/use-restaurant-search';
-import type { Location } from '@/types';
+import { Location, VetoReason } from '@/types';
+import { dicedGlyphsForMoods } from '@/constants/moods';
+import { colors, ROLL_DURATION_MS } from '@/theme/tokens';
 
-const ROLL_MS = 2200;
+type Phase = 'mood' | 'where' | 'rolling' | 'verdict';
 
-export default function HomeScreen() {
-  const { t } = useTranslation();
-  const [phase, setPhase] = useState<'setup' | 'rolling' | 'verdict'>('setup');
+interface HomeScreenProps {
+  onOpenHistory?: () => void;
+}
+
+/**
+ * Orchestrates the four-step flow: mood -> where -> rolling theater -> verdict.
+ * Each phase is its own screen; the search hook holds all shared state.
+ */
+export default function HomeScreen({ onOpenHistory }: HomeScreenProps = {}) {
+  const [phase, setPhase] = useState<Phase>('mood');
   const rollDoneRef = useRef(false);
 
   const {
-    foodTypes,
-    setFoodTypes,
-    distance,
-    setDistance,
+    moods,
+    setMoods,
+    customCravings,
+    setCustomCravings,
+    distanceKm,
+    setDistanceKm,
     location,
     setLocation,
     selectedRestaurant,
     searchPool,
     candidateCount,
+    vetoCountThisRoll,
+    rolledAt,
     isLoading,
     isLoadingLocation,
-    validationErrors,
     banner,
     dismissBanner,
     beginRoll,
     pickWinnerFromPool,
     rollAgain,
     changeFilters,
-    clearFieldError,
   } = useRestaurantSearch();
 
-  const handleRollAgain = useCallback(() => {
-    rollAgain();
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-  }, [rollAgain]);
+  const handleNextFromMood = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setPhase('where');
+  }, []);
 
-  const handleChangeFilters = useCallback(() => {
-    changeFilters();
-    setPhase('setup');
-    rollDoneRef.current = false;
-  }, [changeFilters]);
+  const handleBackToMood = useCallback(() => {
+    Haptics.selectionAsync().catch(() => {});
+    setPhase('mood');
+  }, []);
 
-  const handleReadyToRoll = useCallback(async () => {
+  const handleRoll = useCallback(async () => {
     rollDoneRef.current = false;
     const ok = await beginRoll();
     if (!ok) return;
     setPhase('rolling');
   }, [beginRoll]);
 
-  const handleLocationChange = useCallback((loc: Location | null) => {
-    setLocation(loc);
-    clearFieldError('location');
-  }, [setLocation, clearFieldError]);
+  const handleChangeFilters = useCallback(() => {
+    changeFilters();
+    setPhase('mood');
+    rollDoneRef.current = false;
+  }, [changeFilters]);
 
+  const handleRollAgain = useCallback(async () => {
+    rollDoneRef.current = false;
+    setPhase('rolling');
+    await rollAgain();
+  }, [rollAgain]);
+
+  const handleVetoed = useCallback(
+    async (_reason: VetoReason | null) => {
+      rollDoneRef.current = false;
+      setPhase('rolling');
+      await rollAgain();
+    },
+    [rollAgain]
+  );
+
+  const handleLocationChange = useCallback(
+    (loc: Location | null) => {
+      setLocation(loc);
+    },
+    [setLocation]
+  );
+
+  // Once a pool is loaded and we're in the rolling phase, kick off the theater
+  // animation. When it lands, the theater calls onLanded which transitions us.
   useEffect(() => {
-    if (phase !== 'rolling' || !searchPool?.length) {
-      return undefined;
-    }
+    if (phase !== 'rolling') return;
+    if (!searchPool?.length) return;
     rollDoneRef.current = false;
     const id = setTimeout(() => {
       if (rollDoneRef.current) return;
       rollDoneRef.current = true;
-      pickWinnerFromPool(searchPool);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setPhase('verdict');
-    }, ROLL_MS);
+      if (!selectedRestaurant) {
+        pickWinnerFromPool(searchPool);
+      }
+    }, ROLL_DURATION_MS - 100);
     return () => clearTimeout(id);
-  }, [phase, searchPool, pickWinnerFromPool]);
+  }, [phase, searchPool, pickWinnerFromPool, selectedRestaurant]);
 
   if (phase === 'rolling' && searchPool?.length) {
     return (
-      <SafeAreaView className="flex-1 bg-app-bg" edges={['top', 'left', 'right']}>
-        <StatusBar style="dark" />
-        <RollTheater candidateCount={searchPool.length} />
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
+        <StatusBar style="light" />
+        <RollTheater
+          candidateCount={searchPool.length}
+          glyphs={dicedGlyphsForMoods(moods, customCravings)}
+          onLanded={() => setPhase('verdict')}
+        />
       </SafeAreaView>
     );
   }
 
   if (phase === 'verdict' && selectedRestaurant) {
     return (
-      <SafeAreaView className="flex-1 bg-app-bg" edges={['top', 'left', 'right']}>
-        <StatusBar style="dark" />
-        <ResultDisplay
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
+        <VerdictScreen
           restaurant={selectedRestaurant}
           candidateCount={candidateCount}
+          vetoCount={vetoCountThisRoll}
+          cravings={[
+            ...moods,
+            ...customCravings,
+          ]}
+          rolledAt={rolledAt}
           onRollAgain={handleRollAgain}
           onChangeFilters={handleChangeFilters}
+          onVetoed={handleVetoed}
         />
-      </SafeAreaView>
+      </View>
+    );
+  }
+
+  if (phase === 'where') {
+    return (
+      <SetupWhereScreen
+        location={location}
+        isLoadingLocation={isLoadingLocation}
+        distanceKm={distanceKm}
+        onLocationChange={handleLocationChange}
+        onDistanceChange={setDistanceKm}
+        onBack={handleBackToMood}
+        onRoll={handleRoll}
+        isRollLoading={isLoading}
+        banner={banner}
+        onDismissBanner={dismissBanner}
+      />
     );
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-app-bg" edges={['top', 'left', 'right']}>
-      <StatusBar style="dark" />
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
-          className="flex-1"
-          contentContainerClassName="px-5 pb-10 pt-4"
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="mb-6 items-center">
-            <Text className="font-bodyMedium text-xs uppercase tracking-[0.2em] text-primary-600">
-              {t('home.brandLabel')}
-            </Text>
-            <Text className="font-display mt-2 text-center text-4xl text-app-text">{t('appName')}</Text>
-            <Text className="font-body mt-2 max-w-sm text-center text-base leading-relaxed text-app-textMuted">
-              {t('home.tagline')}
-            </Text>
-          </View>
-
-          {banner ? (
-            <View
-              className={`mb-5 rounded-2xl border px-4 py-3 ${
-                banner.variant === 'error'
-                  ? 'border-red-200 bg-red-50'
-                  : 'border-app-border bg-app-cardMuted'
-              }`}
-              accessibilityRole="alert"
-            >
-              <Text
-                className={`font-body text-sm leading-relaxed ${
-                  banner.variant === 'error' ? 'text-red-900' : 'text-app-text'
-                }`}
-              >
-                {banner.message}
-              </Text>
-              <TouchableOpacity onPress={dismissBanner} className="mt-2 self-end" accessibilityRole="button">
-                <Text className="font-bodyMedium text-sm text-primary-700">{t('home.bannerDismiss')}</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-
-          <View className="rounded-3xl border border-app-border bg-app-card p-5 shadow-lg shadow-app-text/10">
-            <FoodInputFields
-              foodTypes={foodTypes}
-              onChange={(next) => {
-                setFoodTypes(next);
-                clearFieldError('foodTypes');
-              }}
-              error={validationErrors.foodTypes}
-            />
-
-            <DistanceInput
-              distance={distance}
-              onChange={(next) => {
-                setDistance(next);
-                clearFieldError('distance');
-              }}
-              error={validationErrors.distance}
-            />
-
-            <LocationInput
-              location={location}
-              onLocationChange={handleLocationChange}
-              isInitialLocationLoading={isLoadingLocation}
-              error={validationErrors.location}
-            />
-
-            <View className="mt-2">
-              <SearchButton
-                onPress={handleReadyToRoll}
-                isLoading={isLoading}
-                disabled={isLoadingLocation || !location}
-              />
-            </View>
-          </View>
-
-          <Text className="font-body mt-6 text-center text-sm text-app-textSubtle">{t('home.footer')}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+    <SetupMoodScreen
+      moods={moods}
+      customCravings={customCravings}
+      onMoodsChange={setMoods}
+      onCustomCravingsChange={setCustomCravings}
+      onNext={handleNextFromMood}
+      onOpenHistory={onOpenHistory}
+    />
   );
 }

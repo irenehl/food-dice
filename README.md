@@ -12,6 +12,7 @@ Una aplicación móvil desarrollada con Expo que te ayuda a encontrar restaurant
 - Muestra detalles completos del restaurante seleccionado
 - Abre el restaurante directamente en Google Maps
 - Soporte multiidioma (Español/Inglés) basado en el idioma del sistema
+- Modo Party con salas compartidas (opcional; requiere [Convex](https://www.convex.dev/))
 
 ## Requisitos Previos
 
@@ -72,6 +73,15 @@ Para habilitar una API:
    ```
 
 **Nota:** El prefijo `EXPO_PUBLIC_` es necesario para que Expo exponga la variable de entorno a tu aplicación.
+
+### Modo Party (Convex)
+
+Opcional. Para activar salas grupales en la pestaña Party:
+
+1. Ejecuta `pnpm exec convex dev` (o `npx convex dev`) una vez y enlaza o crea un proyecto en Convex.
+2. Despliega las funciones del directorio `convex/` (el comando anterior las sincroniza con tu despliegue).
+3. Añade a `.env`: `EXPO_PUBLIC_CONVEX_URL=https://tu-despliegue.convex.cloud`
+4. Reinicia Expo.
 
 ## Instalación
 

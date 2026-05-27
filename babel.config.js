@@ -7,10 +7,11 @@ module.exports = function (api) {
         'module-resolver',
         {
           root: ['.'],
-          alias: { '@': './src' },
+          alias: { '@': './src', '@convex': './convex' },
           extensions: ['.ios.js', '.android.js', '.js', '.jsx', '.ts', '.tsx', '.json'],
         },
       ],
+      'react-native-reanimated/plugin',
     ],
   };
 };

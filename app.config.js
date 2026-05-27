@@ -1,6 +1,7 @@
 // expo-google-maps: enable Places (New), Geocoding, Maps SDK for Android; bill the project.
 // Data safety (Play): declare approximate/precise location + third-party Google.
 const googleMapsApiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ?? '';
+const convexUrl = process.env.EXPO_PUBLIC_CONVEX_URL ?? '';
 
 /** Required on Play Console; replace before release or set PRIVACY_POLICY_URL. */
 const privacyPolicyUrl =
@@ -13,11 +14,11 @@ export default {
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
-    userInterfaceStyle: 'light',
+    userInterfaceStyle: 'dark',
     splash: {
       image: './assets/splash.png',
       resizeMode: 'contain',
-      backgroundColor: '#FAF7F2',
+      backgroundColor: '#0E0B0A',
     },
     assetBundlePatterns: ['**/*'],
     ios: {
@@ -63,6 +64,7 @@ export default {
     extra: {
       googleMapsApiKey,
       privacyPolicyUrl,
+      convexUrl,
     },
   },
 };
